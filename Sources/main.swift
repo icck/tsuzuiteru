@@ -9,12 +9,13 @@ func localDate(_ date: Date) -> String {
 @MainActor
 final class App: NSObject, NSApplicationDelegate {
     var isOnline: Bool?
+    var check: Task<Void, Never>?
     let network = NWPathMonitor()
     let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
 
     func applicationDidFinishLaunching(_: Notification) {
         item.menu = NSMenu()
-        showOffline()
+        showNoSignal("圏外です。つながるのを待ってます")
         network.pathUpdateHandler = { path in
             let isOnline = path.status == .satisfied
             Task { @MainActor in self.networkChanged(isOnline) }
@@ -32,19 +33,23 @@ final class App: NSObject, NSApplicationDelegate {
     }
 
     @objc func water() {
-        Task {
+        check?.cancel()
+        guard isOnline == true else { return showNoSignal("圏外です。つながるのを待ってます") }
+        check = Task {
             let today = localDate(.now)
-            if isOnline == true, let days = try? await Task.detached(operation: { try fetchDays(until: today) }).value {
+            let days = try? await Task.detached { try fetchDays(until: today) }.value
+            if Task.isCancelled { return }
+            if let days {
                 show(Grass(days: days, today: today))
             } else {
-                showOffline()
+                showNoSignal("GitHub から返事がない。gh のログイン、切れてない？")
             }
         }
     }
 
     func show(_ grass: Grass) {
         item.button?.title = grass.label
-        item.menu?.removeAllItems()
+        resetMenu()
         addText("\(grass.stage.title)（\(grass.count)日連続）")
         addText("「\(grass.line)」")
         item.menu?.addItem(.separator())
@@ -55,12 +60,18 @@ final class App: NSObject, NSApplicationDelegate {
         addActions()
     }
 
-    func showOffline() {
+    func showNoSignal(_ line: String) {
         item.button?.title = "📡"
-        item.menu?.removeAllItems()
-        addText("「圏外です。つながるのを待ってます」")
+        resetMenu()
+        addText("「\(line)」")
         item.menu?.addItem(.separator())
         addActions()
+    }
+
+    func resetMenu() {
+        item.menu?.removeAllItems()
+        addText("tsuzuiteru \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")")
+        item.menu?.addItem(.separator())
     }
 
     func addText(_ title: String) {

@@ -19,5 +19,8 @@ func fetchDays(until date: String) throws -> [Day] {
     ]
     gh.standardOutput = output
     try gh.run()
+    let timeout = DispatchWorkItem { gh.terminate() }
+    DispatchQueue.global().asyncAfter(deadline: .now() + 30, execute: timeout)
+    defer { timeout.cancel() }
     return try JSONDecoder().decode([Day].self, from: output.fileHandleForReading.readDataToEndOfFile())
 }
