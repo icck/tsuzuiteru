@@ -37,5 +37,4 @@ struct Grass {
     var count: String { streak < 365 ? "\(streak)" : "365+" }
     var label: String { "\(isThirsty ? "🥀" : stage.icon) \(count)" }
     var line: String { isThirsty ? "水、まだ？" : stage.line }
-    var lastWords: String { "\(count)日生きた。今夜が峠です" }
 }

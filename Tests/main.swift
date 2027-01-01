@@ -21,7 +21,6 @@ check("365日", grass(ones(366)).label, "🦜 365+")
 
 check("今日まだ", grass([0] + ones(12) + [0]).label, "🥀 12")
 check("今日まだのセリフ", grass([1, 0]).line, "水、まだ？")
-check("通知", grass([0] + ones(12) + [0]).lastWords, "12日生きた。今夜が峠です")
 check("昨日サボると枯れる", grass(ones(12) + [0, 0]).label, "🟫 0")
 
 check("享年", grass([0] + ones(37) + [0, 0, 1]).ancestor, 37)
