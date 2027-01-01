@@ -6,6 +6,7 @@ func localDate(_ date: Date) -> String {
     date.formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day())
 }
 
+@MainActor
 final class App: NSObject, NSApplicationDelegate {
     let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
 
