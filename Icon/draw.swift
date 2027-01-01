@@ -1,18 +1,22 @@
 import AppKit
 
 let cells = [
-    ".........",
-    ".12...43.",
-    ".233.443.",
-    "..33344..",
-    "....3....",
-    "....3....",
-    "....4....",
-    ".sssssss.",
-    ".........",
+    "............",
+    "......hhh...",
+    ".cc..h...h..",
+    "d.c..ccccch.",
+    ".dcc.ccccch.",
+    "d..cccccch..",
+    ".d...ccccc..",
+    ".2..3.....2.",
+    ".32.3.2.3.3.",
+    ".3324323342.",
+    ".4343434343.",
+    "..ssssssss..",
 ]
 let colors: [Character: Int] = [
     ".": 0x232B35, "1": 0xB5F2A0, "2": 0x7FDD6E, "3": 0x45BF55, "4": 0x2A9744, "s": 0x9A6A43,
+    "c": 0xF2B84B, "h": 0xC98A2B, "d": 0x5BB8F5,
 ]
 
 func color(_ hex: Int) -> NSColor {
@@ -32,8 +36,8 @@ func draw(pixels: Int) -> Data {
     for (row, line) in cells.enumerated() {
         for (column, cell) in line.enumerated() {
             color(colors[cell]!).setFill()
-            let square = NSRect(x: 156 + column * 80, y: 796 - row * 80, width: 72, height: 72)
-            NSBezierPath(roundedRect: square, xRadius: 16, yRadius: 16).fill()
+            let square = NSRect(x: 155 + column * 60, y: 815 - row * 60, width: 54, height: 54)
+            NSBezierPath(roundedRect: square, xRadius: 12, yRadius: 12).fill()
         }
     }
     return bitmap.representation(using: .png, properties: [:])!
