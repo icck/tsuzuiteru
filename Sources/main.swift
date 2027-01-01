@@ -1,4 +1,5 @@
 import AppKit
+import Network
 import ServiceManagement
 
 func localDate(_ date: Date) -> String {
@@ -9,6 +10,8 @@ func localDate(_ date: Date) -> String {
 final class App: NSObject, NSApplicationDelegate {
     var days: [Day] = []
     var checked = ""
+    var isOnline: Bool?
+    let network = NWPathMonitor()
     let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
 
     func applicationDidFinishLaunching(_: Notification) {
@@ -17,34 +20,48 @@ final class App: NSObject, NSApplicationDelegate {
         addText("GitHub につながるのを待っています")
         item.menu?.addItem(.separator())
         addActions()
-        water()
+        network.pathUpdateHandler = { path in
+            let isOnline = path.status == .satisfied
+            Task { @MainActor in self.networkChanged(isOnline) }
+        }
+        network.start(queue: .main)
         Timer.scheduledTimer(withTimeInterval: 600, repeats: true) { _ in
             MainActor.assumeIsolated { self.water() }
         }
     }
 
+    func networkChanged(_ isOnline: Bool) {
+        if isOnline == self.isOnline { return }
+        self.isOnline = isOnline
+        water()
+    }
+
     @objc func water() {
         Task {
             let today = localDate(.now)
-            let fetched = try? await Task.detached(operation: { try fetchDays(until: today) }).value
+            let fetched = isOnline == true ? try? await Task.detached(operation: { try fetchDays(until: today) }).value : nil
             if let fetched {
                 days = fetched
                 checked = Date.now.formatted(.dateTime.month().day().hour().minute())
             }
-            if !days.isEmpty { show(Grass(days: days, today: today), online: fetched != nil) }
+            if days.isEmpty {
+                item.button?.title = "📡 …"
+            } else {
+                show(Grass(days: days, today: today), online: fetched != nil)
+            }
         }
     }
 
     func show(_ grass: Grass, online: Bool) {
-        item.button?.title = grass.label
+        item.button?.title = online ? grass.label : "📡 \(grass.count)"
         item.menu?.removeAllItems()
         addText("\(grass.stage.title)（\(grass.count)日連続）")
-        addText("「\(grass.line)」")
+        addText(online ? "「\(grass.line)」" : "「圏外です。生きてます」")
         item.menu?.addItem(.separator())
         addText("今日の水やり　\(grass.today)回")
         if grass.ancestor > 0 { addText("🪦 先代の草　享年 \(grass.ancestor)日") }
         item.menu?.addItem(.separator())
-        addText(online ? "最後に確認　\(checked)" : "📡 つながらないので \(checked) の草")
+        addText(online ? "最後に確認　\(checked)" : "\(checked) の草")
         addActions()
     }
 
