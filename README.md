@@ -10,8 +10,6 @@ GitHub の連続コントリビューション日数を、Mac のメニューバ
 
 見えるのは草と数字だけ。続くと育ち、サボると枯れる。
 
-> まだ仕様だけで、アプリはこれから作る。以下の使い方は予定。
-
 ## 使い方
 
 ### 必要なもの
@@ -32,7 +30,8 @@ xcode-select --install
 git clone https://github.com/icck/tsuzuiteru.git
 cd tsuzuiteru
 ./build.sh
-open Tsuzuiteru.app
+mv Tsuzuiteru.app /Applications/
+open /Applications/Tsuzuiteru.app
 ```
 
 メニューバーに草が生えたら完了。初回に通知の許可を聞かれる。断っても数字は出るが、20時の催促は届かない。
@@ -97,7 +96,16 @@ GitHub を開く
 - Swift だけで作る。外部ライブラリは使わない
 - データは GitHub CLI（`gh`）で取る。アプリはトークンを持たない
 - 10分ごとに確認する。取れないときは前回の数字を残す
+- 日付は Mac の時刻で区切る
 - 連続日数は直近1年分から数える。今日が0件でも、昨日まで続いていれば途切れた扱いにしない
+
+## 直すとき
+
+段階とセリフは `Sources/Grass.swift` の表にまとまっている。変えたらテストする。
+
+```sh
+./test.sh
+```
 
 ## やらないこと
 
