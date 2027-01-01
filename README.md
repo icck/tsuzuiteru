@@ -1,24 +1,34 @@
-<img src="Icon/icon.png" width="160" alt="緑のマス目に水をあげるじょうろ">
+<img src="Icon/icon.png" width="160" alt="A watering can watering a grid of green squares">
 
 # tsuzuiteru
 
-> 草、続いてる？
+English | [日本語](README.ja.md)
 
-GitHub の連続コントリビューション日数を、Mac のメニューバーに生やすアプリ。
+> 草、続いてる？ (Is your grass still growing?)
+
+A Mac app that grows your GitHub contribution streak in the menu bar.
 
 ```
 🌿 12
 ```
 
-見えるのは草と数字だけ。続くと育ち、サボると枯れる。
+All you see is a plant and a number. Keep going and it grows. Slack off and it withers.
 
-## 使い方
+*Tsuzuiteru* (続いてる) means "still going". The app's menu is in Japanese only.
 
-### 必要なもの
+## Features
 
-- macOS 13 以降
-- [GitHub CLI](https://cli.github.com/)（`gh`）。github.com にログインしておく
-- Xcode か Command Line Tools（ビルドするときだけ）
+- Shows your current streak in the menu bar, as a plant that grows through 6 stages
+- Withers to `🥀` until you make today's first contribution
+- Remembers your previous streak with a grave
+- Checks every 10 minutes through the GitHub CLI. The app never holds a token
+- Read-only, with no external libraries
+
+## Requirements
+
+- macOS 13 or later
+- [GitHub CLI](https://cli.github.com/) (`gh`), logged in to github.com
+- Xcode or the Command Line Tools (only for building)
 
 ```sh
 brew install gh
@@ -26,7 +36,7 @@ gh auth login
 xcode-select --install
 ```
 
-### 入れる
+## Installation
 
 ```sh
 git clone https://github.com/icck/tsuzuiteru.git
@@ -36,99 +46,109 @@ mv Tsuzuiteru.app /Applications/
 open /Applications/Tsuzuiteru.app
 ```
 
-メニューバーに草が生えたら完了。
+When a plant sprouts in your menu bar, you're done.
 
-毎日使うなら、草をクリックして「ログイン時に起動」を選ぶ。
+## Usage
 
-### 草が生えないとき
-
-- **コミットしたのに `🥀` のまま**: GitHub が数えるのは、基本的にデフォルトブランチに入ったコミット。マージ前のブランチは数えられないことがある。反映が遅れることもある
-- **つながっているのに `📡` のまま**: ネット接続と、`gh auth status` でログインを確かめる
-
-## 通信
-
-**`gh` を実行するのは、起動したとき、そのあと10分に1回、ネットにつながり直したとき、「今すぐ確認」を押したときだけ。**
-
-- 1時間に6回ほど。GitHub API の上限は1時間 5,000 ポイントで、1回に使うのは1ポイント
-- Mac のスリープ中とオフライン中は実行しない
-- 30秒たっても返事がなければ打ち切る
-- 送るのは「直近1年の、日ごとの件数をください」という問い合わせだけ。受け取るのは日付と件数だけで、リポジトリ名やコードは見ない
-- 読むだけで、GitHub には何も書き込まない
-
-**オフラインのときと、確認に失敗したときは `📡` だけになる。** 本当の日数が分からない間は、数字を出さない。どちらなのかは、クリックすると分かる。つながり直すとすぐに確認する。失敗したときは、次の確認で取れれば草に戻る。
-
-## アイディア
-
-GitHub の「草」を、ネットスラングの「草」として育てる。
-
-| 連続日数 | バー | 称号 |
-|---|---|---|
-| 0日 | `🟫 0` | 草も生えない |
-| 1〜6日 | `🌱 3` | 草 |
-| 7〜29日 | `🌿 12` | 草生える |
-| 30〜99日 | `🌾 45` | 大草原 |
-| 100〜364日 | `🌳 120` | 草超えて森 |
-| 365日以上 | `🦜 365+` | 森超えてアマゾン（もう数えない） |
-
-## ルール
-
-1. **草が生えたら水やり完了。** GitHub の草と同じ数え方で、コミットのほかに PR や Issue の作成も入る。今日まだ0件なら、どの段階でも `🥀 12` になる。1件で元に戻る
-2. **枯れたら墓が立つ。** 途切れると、前回の記録が「享年」になる
-
-## クリックすると
+Click the plant to open the menu.
 
 ```
 tsuzuiteru 1.1
 ──────────────
-草生える（12日連続）
-「いい感じに茂ってきた。自分で言うけど」
+草生える（12日連続）                      Grass is growing (12-day streak)
+「いい感じに茂ってきた。自分で言うけど」  "I'm filling out nicely, if I do say so myself"
 ──────────────
-今日の水やり   3回
-🪦 先代の草    享年 37日
-最後に確認     21:30
+今日の水やり   3回                        Watered today: 3 times
+🪦 先代の草    享年 37日                  Previous grass: died aged 37 days
+最後に確認     21:30                      Last checked: 21:30
 ──────────────
-今すぐ確認
-GitHub を開く
-ログイン時に起動
-終了
+今すぐ確認                                Check now
+GitHub を開く                             Open GitHub
+ログイン時に起動                          Launch at login
+終了                                      Quit
 ```
 
-## 草のセリフ
+The English is only here to explain. It doesn't appear in the app.
 
-しゃべるのは草本人。育つほど態度がでかくなる。
+To use it every day, click the plant and choose 「ログイン時に起動」 (Launch at login).
 
-| 場面 | セリフ |
-|---|---|
-| 草 | 「は、生えました…！」 |
-| 草生える | 「いい感じに茂ってきた。自分で言うけど」 |
-| 大草原 | 「見渡すかぎり、俺」 |
-| 草超えて森 | 「最近、鳥が住みはじめた」 |
-| アマゾン | 「地球の酸素、だいたい俺」 |
-| 今日まだ | 「水、まだ？」 |
-| 草も生えない | 「（土です）」 |
+## Stages
 
-## 仕組み
+In Japanese, the green squares on GitHub are called 草 (*kusa*, "grass"). 草 is also internet slang for "lol". This app grows one as the other.
 
-- Swift だけで作る。外部ライブラリは使わない
-- データは GitHub CLI（`gh`）で取る。アプリはトークンを持たない
-- 日付は Mac の時刻で区切る
-- 連続日数は直近1年分から数える。今日が0件でも、昨日まで続いていれば途切れた扱いにしない
+| Streak | Menu bar | Title | Meaning |
+|---|---|---|---|
+| 0 days | `🟫 0` | 草も生えない | "Not even grass grows": not even funny |
+| 1–6 days | `🌱 3` | 草 | "Grass": lol |
+| 7–29 days | `🌿 12` | 草生える | "Grass is growing": lmao |
+| 30–99 days | `🌾 45` | 大草原 | "Vast grassland": ROFL |
+| 100–364 days | `🌳 120` | 草超えて森 | "Beyond grass, a forest" |
+| 365+ days | `🦜 365+` | 森超えてアマゾン | "Beyond forest, the Amazon" (it stops counting) |
 
-## 直すとき
+## Rules
 
-段階とセリフは `Sources/Grass.swift` の表にまとまっている。変えたらテストする。
+1. **Once grass grows, today's watering is done.** It counts the way GitHub does, so opening PRs and issues counts as well as commits. If today is still at zero, any stage shows as `🥀 12`. One contribution brings it back
+2. **When it dies, it gets a grave.** After a streak breaks, the previous one is listed with its age at death
+
+## What the grass says
+
+The grass does the talking. The bigger it gets, the bigger its ego.
+
+| Stage | Line | Meaning |
+|---|---|---|
+| 草 | 「は、生えました…！」 | "I-I sprouted…!" |
+| 草生える | 「いい感じに茂ってきた。自分で言うけど」 | "I'm filling out nicely, if I do say so myself" |
+| 大草原 | 「見渡すかぎり、俺」 | "As far as the eye can see: me" |
+| 草超えて森 | 「最近、鳥が住みはじめた」 | "Birds have started moving in lately" |
+| 森超えてアマゾン | 「地球の酸素、だいたい俺」 | "Earth's oxygen? Mostly me" |
+| Nothing yet today | 「水、まだ？」 | "Water? Anytime now?" |
+| 草も生えない | 「（土です）」 | "(I am dirt)" |
+
+## Troubleshooting
+
+- **You committed, but it still shows `🥀`**: GitHub mostly counts commits that reach the default branch. Commits on an unmerged branch may not count. Updates can also be delayed
+- **You're online, but it still shows `📡`**: check your connection, and check your login with `gh auth status`
+
+## Network use
+
+**The app runs `gh` only at launch, every 10 minutes after that, when the network comes back, and when you choose 「今すぐ確認」 (Check now).**
+
+- That's about 6 times an hour. The GitHub API allows 5,000 points an hour, and each check uses 1
+- It doesn't run while the Mac is asleep or offline
+- It gives up if there's no reply within 30 seconds
+- All it sends is a request for your daily counts over the past year. All it receives is dates and counts. It never sees repository names or code
+- It only reads. It never writes anything to GitHub
+
+**When you're offline or a check fails, it shows only `📡`.** It won't show a number while it doesn't know the real one. Click to see which of the two it is. It checks again as soon as you're back online. After a failed check, the plant returns the next time a check succeeds.
+
+## How it works
+
+- Written in Swift only, with no external libraries
+- Gets its data through the GitHub CLI (`gh`). The app never holds a token
+- Days are split by your Mac's clock
+- The streak is counted from the past year of data. If today is at zero but the streak ran through yesterday, it isn't treated as broken
+
+## Development
+
+Stages and lines are in the table in `Sources/Grass.swift`. Run the tests after changing them.
 
 ```sh
 ./test.sh
 ```
 
-アイコンの元の絵は `Icon/art.png`（画像生成 AI で作成）。変えたらアイコンを作り直してからビルドする。
+The source image for the icon is `Icon/art.png` (made with an image generation AI). If you change it, rebuild the icon before building the app.
 
 ```sh
 ./Icon/draw.sh
 ```
 
-## やらないこと
+See [CONTRIBUTING.md](CONTRIBUTING.md) for bug reports and pull requests.
 
-- 通知、設定画面、ランキング、課金、効果音
-- 自動コミット（それは造花）
+## What it won't do
+
+- Notifications, a settings screen, rankings, payments, sound effects
+- Automatic commits (those are plastic flowers)
+
+## License
+
+[MIT](LICENSE)
