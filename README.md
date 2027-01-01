@@ -1,3 +1,5 @@
+<img src="Icon/icon.png" width="160" alt="緑のマス目に水をあげるじょうろ">
+
 # tsuzuiteru
 
 > 草、続いてる？
