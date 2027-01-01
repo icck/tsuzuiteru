@@ -1,4 +1,5 @@
 import AppKit
+import ServiceManagement
 import UserNotifications
 
 func localDate(_ date: Date) -> String {
@@ -62,7 +63,19 @@ final class App: NSObject, NSApplicationDelegate {
 
     func addActions() {
         item.menu?.addItem(withTitle: "GitHub を開く", action: #selector(openGitHub), keyEquivalent: "")
+        let login = NSMenuItem(title: "ログイン時に起動", action: #selector(toggleLogin), keyEquivalent: "")
+        login.state = SMAppService.mainApp.status == .enabled ? .on : .off
+        item.menu?.addItem(login)
         item.menu?.addItem(withTitle: "終了", action: #selector(NSApplication.terminate), keyEquivalent: "q")
+    }
+
+    @objc func toggleLogin(_ login: NSMenuItem) {
+        if login.state == .on {
+            try? SMAppService.mainApp.unregister()
+        } else {
+            try? SMAppService.mainApp.register()
+        }
+        login.state = SMAppService.mainApp.status == .enabled ? .on : .off
     }
 
     @objc func openGitHub() {
