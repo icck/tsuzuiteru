@@ -1,6 +1,5 @@
 import AppKit
 import ServiceManagement
-import UserNotifications
 
 func localDate(_ date: Date) -> String {
     date.formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day())
@@ -14,7 +13,6 @@ final class App: NSObject, NSApplicationDelegate {
         item.button?.title = "🌱 …"
         item.menu = NSMenu()
         addActions()
-        Task { await askToNag() }
         water()
         Timer.scheduledTimer(withTimeInterval: 600, repeats: true) { _ in
             MainActor.assumeIsolated { self.water() }
@@ -25,9 +23,7 @@ final class App: NSObject, NSApplicationDelegate {
         Task {
             let today = localDate(.now)
             guard let days = try? await Task.detached(operation: { try fetchDays(until: today) }).value else { return }
-            let grass = Grass(days: days, today: today)
-            show(grass)
-            if grass.isThirsty && Calendar.current.component(.hour, from: .now) >= 20 { await nag(grass, on: today) }
+            show(Grass(days: days, today: today))
         }
     }
 
@@ -41,21 +37,6 @@ final class App: NSObject, NSApplicationDelegate {
         if grass.ancestor > 0 { addText("🪦 先代の草　享年 \(grass.ancestor)日") }
         item.menu?.addItem(.separator())
         addActions()
-    }
-
-    @discardableResult
-    func askToNag() async -> Bool {
-        (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])) ?? false
-    }
-
-    func nag(_ grass: Grass, on today: String) async {
-        guard UserDefaults.standard.string(forKey: "nagged") != today, await askToNag() else { return }
-        let content = UNMutableNotificationContent()
-        content.title = "🥀 草、続いてる？"
-        content.body = grass.lastWords
-        content.sound = .default
-        try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: today, content: content, trigger: nil))
-        UserDefaults.standard.set(today, forKey: "nagged")
     }
 
     func addText(_ title: String) {
