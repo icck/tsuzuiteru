@@ -8,18 +8,13 @@ func localDate(_ date: Date) -> String {
 
 @MainActor
 final class App: NSObject, NSApplicationDelegate {
-    var days: [Day] = []
-    var checked = ""
     var isOnline: Bool?
     let network = NWPathMonitor()
     let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
 
     func applicationDidFinishLaunching(_: Notification) {
-        item.button?.title = "🌱 …"
         item.menu = NSMenu()
-        addText("GitHub につながるのを待っています")
-        item.menu?.addItem(.separator())
-        addActions()
+        showOffline()
         network.pathUpdateHandler = { path in
             let isOnline = path.status == .satisfied
             Task { @MainActor in self.networkChanged(isOnline) }
@@ -39,29 +34,32 @@ final class App: NSObject, NSApplicationDelegate {
     @objc func water() {
         Task {
             let today = localDate(.now)
-            let fetched = isOnline == true ? try? await Task.detached(operation: { try fetchDays(until: today) }).value : nil
-            if let fetched {
-                days = fetched
-                checked = Date.now.formatted(.dateTime.month().day().hour().minute())
-            }
-            if days.isEmpty {
-                item.button?.title = "📡 …"
+            if isOnline == true, let days = try? await Task.detached(operation: { try fetchDays(until: today) }).value {
+                show(Grass(days: days, today: today))
             } else {
-                show(Grass(days: days, today: today), online: fetched != nil)
+                showOffline()
             }
         }
     }
 
-    func show(_ grass: Grass, online: Bool) {
-        item.button?.title = online ? grass.label : "📡 \(grass.count)"
+    func show(_ grass: Grass) {
+        item.button?.title = grass.label
         item.menu?.removeAllItems()
         addText("\(grass.stage.title)（\(grass.count)日連続）")
-        addText(online ? "「\(grass.line)」" : "「圏外です。生きてます」")
+        addText("「\(grass.line)」")
         item.menu?.addItem(.separator())
         addText("今日の水やり　\(grass.today)回")
         if grass.ancestor > 0 { addText("🪦 先代の草　享年 \(grass.ancestor)日") }
+        addText("最後に確認　\(Date.now.formatted(date: .omitted, time: .shortened))")
         item.menu?.addItem(.separator())
-        addText(online ? "最後に確認　\(checked)" : "\(checked) の草")
+        addActions()
+    }
+
+    func showOffline() {
+        item.button?.title = "📡"
+        item.menu?.removeAllItems()
+        addText("「圏外です。つながるのを待ってます」")
+        item.menu?.addItem(.separator())
         addActions()
     }
 
