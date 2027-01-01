@@ -7,11 +7,15 @@ func localDate(_ date: Date) -> String {
 
 @MainActor
 final class App: NSObject, NSApplicationDelegate {
+    var days: [Day] = []
+    var checked = ""
     let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
 
     func applicationDidFinishLaunching(_: Notification) {
         item.button?.title = "🌱 …"
         item.menu = NSMenu()
+        addText("GitHub につながるのを待っています")
+        item.menu?.addItem(.separator())
         addActions()
         water()
         Timer.scheduledTimer(withTimeInterval: 600, repeats: true) { _ in
@@ -19,15 +23,19 @@ final class App: NSObject, NSApplicationDelegate {
         }
     }
 
-    func water() {
+    @objc func water() {
         Task {
             let today = localDate(.now)
-            guard let days = try? await Task.detached(operation: { try fetchDays(until: today) }).value else { return }
-            show(Grass(days: days, today: today))
+            let fetched = try? await Task.detached(operation: { try fetchDays(until: today) }).value
+            if let fetched {
+                days = fetched
+                checked = Date.now.formatted(.dateTime.month().day().hour().minute())
+            }
+            if !days.isEmpty { show(Grass(days: days, today: today), online: fetched != nil) }
         }
     }
 
-    func show(_ grass: Grass) {
+    func show(_ grass: Grass, online: Bool) {
         item.button?.title = grass.label
         item.menu?.removeAllItems()
         addText("\(grass.stage.title)（\(grass.count)日連続）")
@@ -36,6 +44,7 @@ final class App: NSObject, NSApplicationDelegate {
         addText("今日の水やり　\(grass.today)回")
         if grass.ancestor > 0 { addText("🪦 先代の草　享年 \(grass.ancestor)日") }
         item.menu?.addItem(.separator())
+        addText(online ? "最後に確認　\(checked)" : "📡 つながらないので \(checked) の草")
         addActions()
     }
 
@@ -44,6 +53,7 @@ final class App: NSObject, NSApplicationDelegate {
     }
 
     func addActions() {
+        item.menu?.addItem(withTitle: "今すぐ確認", action: #selector(water), keyEquivalent: "r")
         item.menu?.addItem(withTitle: "GitHub を開く", action: #selector(openGitHub), keyEquivalent: "")
         let login = NSMenuItem(title: "ログイン時に起動", action: #selector(toggleLogin), keyEquivalent: "")
         login.state = SMAppService.mainApp.status == .enabled ? .on : .off
