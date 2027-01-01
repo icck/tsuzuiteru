@@ -107,7 +107,7 @@ GitHub を開く
 ./test.sh
 ```
 
-アイコンの絵は `Icon/draw.swift` のマス目。変えたら描き直してからビルドする。
+アイコンの元の絵は `Icon/art.png`（画像生成 AI で作成）。変えたらアイコンを作り直してからビルドする。
 
 ```sh
 ./Icon/draw.sh
