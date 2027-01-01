@@ -49,7 +49,7 @@ final class App: NSObject, NSApplicationDelegate {
 
     func show(_ grass: Grass) {
         item.button?.title = grass.label
-        item.menu?.removeAllItems()
+        resetMenu()
         addText("\(grass.stage.title)（\(grass.count)日連続）")
         addText("「\(grass.line)」")
         item.menu?.addItem(.separator())
@@ -62,10 +62,16 @@ final class App: NSObject, NSApplicationDelegate {
 
     func showNoSignal(_ line: String) {
         item.button?.title = "📡"
-        item.menu?.removeAllItems()
+        resetMenu()
         addText("「\(line)」")
         item.menu?.addItem(.separator())
         addActions()
+    }
+
+    func resetMenu() {
+        item.menu?.removeAllItems()
+        addText("tsuzuiteru \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")")
+        item.menu?.addItem(.separator())
     }
 
     func addText(_ title: String) {
